@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impedância da Antena • Método dos 3 Voltímetros</title>
+<style>
+  :root{--bg:#070b14;--card:#0e1626;--card2:#131f38;--line:#233a68;--txt:#eaf0ff;--mut:#9fb0d0;--acc:#ff8c1a;--acc2:#22d3ee;--green:#22c55e;--red:#ef4444}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 15% 0%,#162a55 0%,transparent 60%),radial-gradient(800px 500px at 90% 20%,#3b1a5a 0%,transparent 55%),var(--bg);color:var(--txt)}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 18px 50px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .badge{display:inline-block;background:#ff8c1a22;border:1px solid #ff8c1a66;color:#ffb26b;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.08em}
+  h1{font-size:clamp(28px,5vw,48px);line-height:.95;margin:12px 0 8px;letter-spacing:-.03em} h1 span{color:var(--acc)}
+  p.sub{color:var(--mut);max-width:620px;line-height:1.55;margin:0}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:22px} @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 50px #0008}
+  h2{margin:0 0 4px;font-size:19px} .hint{color:var(--mut);font-size:13px;line-height:1.5}
+  .inputs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px} @media(max-width:600px){.inputs{grid-template-columns:1fr}}
+  label{font-size:12px;font-weight:800;letter-spacing:.08em;color:#cbd7f5} input{width:100%;margin-top:7px;background:#071022;border:1px solid #2b447a;border-radius:12px;padding:13px 12px;color:white;font-size:20px;font-weight:800;outline:none} input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px #22d3ee33}
+  .unit{font-size:11px;color:var(--mut);font-weight:700;margin-top:4px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px} button{border:0;border-radius:12px;padding:12px 16px;font-weight:900;cursor:pointer} .calc{background:var(--acc);color:#1a0e00} .ex{background:#1e2e52;color:white;border:1px solid #334a84} .clear{background:transparent;color:#9fb0d0}
+  .res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px} .kpi{background:#071022;border:1px solid #243d71;border-radius:16px;padding:14px} .kpi small{color:var(--mut);font-size:11px;font-weight:800;letter-spacing:.08em} .kpi b{display:block;font-size:26px;margin-top:5px} .kpi b i{font-style:normal;font-size:14px;color:#9fb0d0} .kpi.hot{border-color:#ff8c1a88;background:#ff8c1a14} .kpi.hot b{color:#ffb26b}
+  .zin{margin-top:14px;background:#0b2a22;border:1px solid #1f6a52;border-radius:16px;padding:16px} .zin b{font-size:28px} .zin span{color:#8fe8c6}
+  .bad{color:#fca5a5}.good{color:#86efac}
+  .formula{background:#071022;border:1px solid #243d71;border-radius:16px;padding:14px 16px;margin-top:12px;line-height:2.05;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;overflow-x:auto;white-space:nowrap} .formula b{color:var(--acc2)}
+  canvas{width:100%;height:250px;background:#071022;border:1px solid #243d71;border-radius:16px;margin-top:14px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px} .dot{width:10px;height:10px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:5px}
+  footer{color:#7f93ba;font-size:12px;text-align:center;margin-top:22px;line-height:1.6}
+  .check{margin-top:12px;padding:12px 14px;border-radius:12px;background:#101a30;border:1px solid #243d71;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><span class="badge">RF • MÉTODO DOS 3 VOLTÍMETROS • 50 Ω</span>
+  <h1>Impedância<br>da <span>Antena</span></h1>
+  <p class="sub">Meça 3 tensões RF e descubra <b style="color:#fff">RL, |XL| e Zin</b> sem analisador. Com diagrama fasorial, fórmulas e VSWR em tempo real. O sinal de XL exige uma medição de fase.</p></div>
+  <div class="card" style="min-width:250px"><h2>Como medir</h2><p class="hint">Oscilador → resistor 50 Ω em série → antena Z.<br>Meça <b style="color:#fff">Vin</b> na entrada, <b style="color:#fff">V<sub>50</sub></b> no resistor e <b style="color:#fff">V<sub>L</sub></b> na carga.</p></div>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>1 • Dados de entrada</h2><p class="hint">Use a mesma unidade nos 3 campos. Ex: Volts, mV, ou leitura do osciloscópio.</p>
+    <div class="inputs">
+      <div><label>VIN • ENTRADA</label><input id="vin" type="number" step="any" value="100"><div class="unit">Tensão total</div></div>
+      <div><label>V50 • RESISTOR 50Ω</label><input id="v50" type="number" step="any" value="60"><div class="unit">Tensão no 50Ω</div></div>
+      <div><label>VL • CARGA / ANTENA</label><input id="vl" type="number" step="any" value="60"><div class="unit">Tensão na antena</div></div>
+    </div>
+    <div class="btns"><button class="calc" onclick="calc()">⚡ CALCULAR</button><button class="ex" onclick="exemplo()">Exemplo da foto: 100 / 60 / 60</button><button class="clear" onclick="limpar()">Limpar</button></div>
+    <div id="msg" class="check"></div>
+
+    <h2 style="margin-top:20px">2 • Diagrama fasorial</h2>
+    <canvas id="cv" width="900" height="520"></canvas>
+    <div class="legend"><span><i class="dot" style="background:#ff8c1a"></i>Vin</span><span><i class="dot" style="background:#22d3ee"></i>V50</span><span><i class="dot" style="background:#a78bfa"></i>VL</span><span><i class="dot" style="background:#22c55e"></i>VRL</span><span><i class="dot" style="background:#f472b6"></i>VXL</span></div>
+  </div>
+
+  <div class="card">
+    <h2>3 • Resultado</h2><p class="hint">Se VL for só resistiva, então V50 + VL = Vin.</p>
+    <div class="res">
+      <div class="kpi"><small>VRL • TENSÃO RESISTIVA</small><b id="rVRL">—</b></div>
+      <div class="kpi"><small>VXL • TENSÃO REATIVA</small><b id="rVXL">—</b></div>
+      <div class="kpi hot"><small>RL • RESISTÊNCIA</small><b id="rRL">—</b></div>
+      <div class="kpi hot"><small>|XL| • MÓDULO DA REATÂNCIA</small><b id="rXL">—</b></div>
+      <div class="kpi"><small>|Γ| • COEF. REFLEXÃO</small><b id="rG">—</b></div>
+      <div class="kpi"><small>VSWR • ROE</small><b id="rVSWR">—</b></div>
+    </div>
+    <div class="zin"><small style="color:#8fe8c6;font-weight:800;letter-spacing:.08em">Zin • IMPEDÂNCIA DA ANTENA</small><br><b id="rZin">—</b> <span id="rAng"></span></div>
+    <div id="interp" class="check"></div>
+
+    <h2 style="margin-top:18px">4 • Fórmulas usadas</h2>
+    <div class="formula">
+      <b>V<sub>RL</sub></b> = ( Vin² − VL² − V50² ) / ( 2 × V50 )<br>
+      <b>V<sub>XL</sub></b> = √( VL² − VRL² ) &nbsp; → &nbsp; prova: VRL² + VXL² = VL²<br>
+      <b>I</b> = V50 / 50 &nbsp; | &nbsp; <b>RL</b> = VRL / I = VRL × 50 / V50<br>
+      <b>|XL|</b> = VXL / I = VXL × 50 / V50<br>
+      <b>Zin</b> = RL ± j·|XL| &nbsp; | &nbsp; <b>|Z|</b> = √( RL² + |XL|² ) &nbsp; | &nbsp; <b>|θ|</b> = atan2( |XL|, RL )<br>
+      <b>Γ</b> = ( Zin − 50 ) / ( Zin + 50 ) &nbsp; | &nbsp; <b>VSWR</b> = ( 1 + |Γ| ) / ( 1 − |Γ| )
+    </div>
+  </div>
+</div>
+<footer>Feito para radioamadores • Arquivo único, sem internet • Suba este index.html no GitHub Pages<br>Este método calcula |XL|, mas não distingue antena indutiva de capacitiva; é necessária uma medição de fase para determinar o sinal.</footer>
+</div>
+
+<script>
+function fmt(v,d=2){return isFinite(v)?v.toFixed(d).replace('.',','): '—'}
+function calc(){
+  let vin=parseFloat(document.getElementById('vin').value);
+  let v50=parseFloat(document.getElementById('v50').value);
+  let vl=parseFloat(document.getElementById('vl').value);
+  let msg=document.getElementById('msg');
+  if(!Number.isFinite(vin)||!Number.isFinite(v50)||!Number.isFinite(vl)||vin<=0||v50<=0||vl<=0){msg.innerHTML='⚠️ Preencha Vin, V50 e VL com valores finitos maiores que zero.';return;}
+  let vrl=(vin*vin - vl*vl - v50*v50)/(2*v50);
+  let vxl2=vl*vl - vrl*vrl;
+  if(vrl<0||vxl2<0){msg.innerHTML='❌ <b>Medida impossível para uma carga passiva:</b> confira as leituras. É necessário VRL ≥ 0 e VL² ≥ VRL².';draw(0,0,0,0,0);return;}
+  let vxl=Math.sqrt(vxl2);
+  let rl=vrl*50/v50, xl=vxl*50/v50;
+  let modZ=Math.hypot(rl,xl), ang=Math.atan2(xl,rl)*180/Math.PI;
+  // Gamma
+  let a=rl-50, b=xl, c=rl+50;
+  let gr=(a*c+b*b)/(c*c+b*b), gi=(b*c-a*b)/(c*c+b*b);
+  let modG=Math.hypot(gr,gi), vswr=modG>=1?Infinity:(1+modG)/(1-modG);
+  document.getElementById('rVRL').innerHTML=fmt(vrl)+' <i>V</i>';
+  document.getElementById('rVXL').innerHTML=fmt(vxl)+' <i>V</i>';
+  document.getElementById('rRL').innerHTML=fmt(rl)+' <i>Ω</i>';
+  document.getElementById('rXL').innerHTML=fmt(xl)+' <i>Ω</i>';
+  document.getElementById('rG').innerHTML=fmt(modG,3);
+  document.getElementById('rVSWR').innerHTML=isFinite(vswr)?fmt(vswr,2)+' : 1':'∞';
+  document.getElementById('rZin').innerHTML=fmt(rl)+(xl>0?' ± j'+fmt(xl):'')+' Ω';
+  document.getElementById('rAng').innerHTML=' &nbsp;|Z| = '+fmt(modZ)+' Ω &nbsp;•&nbsp; |θ| = '+fmt(ang,2)+'° (sinal indeterminado)';
+  let prova=vrl*vrl+vxl*vxl;
+  msg.innerHTML='✅ <b>Prova:</b> VRL² + VXL² = '+fmt(prova,2)+' &nbsp;≈&nbsp; VL² = '+fmt(vl*vl,2)+' &nbsp;•&nbsp; Corrente I = V50/50 = '+fmt(v50/50,3)+' A';
+  let cls=vswr<=1.5?'good':vswr<=2?'': 'bad';
+  document.getElementById('interp').innerHTML='<b>Interpretação:</b> RL = '+fmt(rl)+' Ω; |XL| = '+fmt(xl)+' Ω (sinal indeterminado sem medição de fase). <br>VSWR <span class="'+cls+'"><b>'+(isFinite(vswr)?fmt(vswr,2):'∞')+'</b></span> '+(vswr<=1.5?'— excelente casamento com 50 Ω.':vswr<=2?'— aceitável, dá pra usar.':'— alto, vale ajustar o comprimento / casador.');
+  draw(vin,v50,vl,vrl,vxl);
+}
+function draw(vin,v50,vl,vrl,vxl){
+  let cv=document.getElementById('cv'), ctx=cv.getContext('2d'); ctx.clearRect(0,0,900,520);
+  ctx.fillStyle='#071022'; ctx.fillRect(0,0,900,520);
+  if(!vin) {ctx.fillStyle='#9fb0d0';ctx.font='20px Arial';ctx.fillText('Preencha e calcule para ver o diagrama',30,50);return;}
+  let s=650/Math.max(vin,vl,1); let ox=80, oy=420;
+  function vec(x,y,color,label){
+    ctx.strokeStyle=color; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+x*s,oy-y*s); ctx.stroke();
+    ctx.fillStyle=color; ctx.font='bold 18px Arial'; ctx.fillText(label, ox+x*s+8, oy-y*s-6);
+    ctx.beginPath(); ctx.arc(ox+x*s,oy-y*s,5,0,7); ctx.fill();
+  }
+  // Grade
+  ctx.strokeStyle='#1a2a4a'; ctx.lineWidth=1; for(let i=0;i<9;i++){ctx.beginPath();ctx.moveTo(ox+i*80,40);ctx.lineTo(ox+i*80,460);ctx.stroke();}
+  vec(v50,0,'#22d3ee','V50');
+  vec(vrl,vxl,'#a78bfa','VL');
+  // VRL e VXL componentes
+  ctx.setLineDash([6,6]); ctx.strokeStyle='#22c55e'; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+vrl*s,oy); ctx.stroke();
+  ctx.strokeStyle='#f472b6'; ctx.beginPath(); ctx.moveTo(ox+vrl*s,oy); ctx.lineTo(ox+vrl*s,oy-vxl*s); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#22c55e'; ctx.fillText('VRL',ox+vrl*s/2-10,oy+20); ctx.fillStyle='#f472b6'; ctx.fillText('VXL',ox+vrl*s+10,oy-vxl*s/2);
+  vec(v50+vrl,vxl,'#ff8c1a','Vin');
+  ctx.fillStyle='#9fb0d0'; ctx.font='14px Arial'; ctx.fillText('Um dos sinais possíveis de VXL  •  Vin = V50 + VL (vetores)',30,490);
+}
+function exemplo(){document.getElementById('vin').value=100;document.getElementById('v50').value=60;document.getElementById('vl').value=60;calc();}
+function limpar(){document.getElementById('vin').value='';document.getElementById('v50').value='';document.getElementById('vl').value='';calc();}
+calc();
+</script>
+</body>
+</html>
